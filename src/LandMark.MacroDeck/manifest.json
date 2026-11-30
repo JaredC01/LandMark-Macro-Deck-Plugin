@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schemas.macro-deck.app/plugin-manifest-v1.schema.json",
+  "manifestVersion": 1,
+  "id": "io.github.jaredc01.landmark",
+  "name": "LandMark",
+  "version": "0.1.0",
+  "description": "Switch LandMark window layouts for EVE Online from your deck. Bookmark your clients. Land at zero every launch.",
+  "icon": "Assets/icon.svg",
+  "entrypoints": {
+    "win-x64": { "executable": "runtimes/win-x64/LandMark.MacroDeck.dll", "runtime": { "kind": "FrameworkDependent", "dotnetVersion": "10.0" } }
+  },
+  "publisher": {
+    "name": "JaredC01"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/JaredC01/LandMark-Macro-Deck-Plugin",
+  "homepage": "https://github.com/JaredC01",
+  "compatibility": {
+    "macroDeck": ">=3.0.0-0"
+  },
+  "ai": {
+    "interaction": false,
+    "generatedContent": false,
+    "generatedAssets": true
+  }
+}

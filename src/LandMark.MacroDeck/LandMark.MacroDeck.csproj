@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <!-- Pinned: manifest.json names this executable, and the generated Strings class lives in this namespace. -->
+        <AssemblyName>LandMark.MacroDeck</AssemblyName>
+        <RootNamespace>LandMark.MacroDeck</RootNamespace>
+        <IsPackable>false</IsPackable>
+        <UserSecretsId>LandMark.MacroDeck-PluginDevelopment</UserSecretsId>
+        <Version>0.1.0</Version>
+    </PropertyGroup>
+
+    <!-- A plugin is a headless process; this framework reference supplies the hosting surface. -->
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="MacroDeck.Plugin.Analyzers" PrivateAssets="all" />
+        <PackageReference Include="MacroDeck.Localization" />
+        <PackageReference Include="MacroDeck.Plugin.Hosting" />
+        <PackageReference Include="MacroDeck.Plugin.Serilog" />
+        <PackageReference Include="MacroDeck.Sdk" />
+    </ItemGroup>
+
+    <!-- The SDK reads the manifest and icon from next to the built executable. -->
+    <ItemGroup>
+        <Content Include="manifest.json" CopyToOutputDirectory="PreserveNewest" />
+        <Content Include="Assets\icon.svg" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
+</Project>

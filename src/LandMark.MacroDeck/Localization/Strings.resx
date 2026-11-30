@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Default language (English). A dotted key becomes a nested class:
+       Actions.ApplyLayout.Name is Strings.Actions.ApplyLayout.Name(). -->
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Actions.ApplyLayout.Name" xml:space="preserve">
+    <value>Apply layout</value>
+  </data>
+  <data name="Actions.ApplyLayout.Description" xml:space="preserve">
+    <value>Switches LandMark to a saved layout and moves every running EVE client to its spot.</value>
+  </data>
+  <data name="Actions.ApplyLayout.Layout.Label" xml:space="preserve">
+    <value>Layout</value>
+  </data>
+  <data name="Actions.ApplyLayout.Layout.Placeholder" xml:space="preserve">
+    <value>Choose a layout</value>
+  </data>
+  <data name="Actions.Reapply.Name" xml:space="preserve">
+    <value>Reapply current layout</value>
+  </data>
+  <data name="Actions.Reapply.Description" xml:space="preserve">
+    <value>Moves every running EVE client back to its spot in LandMark's current layout.</value>
+  </data>
+  <data name="Actions.CycleStack.Name" xml:space="preserve">
+    <value>Cycle stacked clients</value>
+  </data>
+  <data name="Actions.CycleStack.Description" xml:space="preserve">
+    <value>Brings the next running client in a stack to the front and gives it focus, in LandMark's stack order: the stack of the client you're in, or the one under the mouse pointer. Needs LandMark 0.0.20 or later.</value>
+  </data>
+  <data name="Actions.AutoPlacement.Name" xml:space="preserve">
+    <value>Pause or resume auto-placement</value>
+  </data>
+  <data name="Actions.AutoPlacement.Description" xml:space="preserve">
+    <value>Pauses or resumes LandMark moving EVE clients when a character logs in.</value>
+  </data>
+  <data name="Actions.AutoPlacement.Mode.Label" xml:space="preserve">
+    <value>What to do</value>
+  </data>
+  <data name="Actions.AutoPlacement.Mode.Toggle" xml:space="preserve">
+    <value>Toggle</value>
+  </data>
+  <data name="Actions.AutoPlacement.Mode.Pause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="Actions.AutoPlacement.Mode.Resume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="Errors.NotRunning" xml:space="preserve">
+    <value>LandMark isn't running. Start LandMark, then try again.</value>
+  </data>
+  <data name="Errors.NoLayoutChosen" xml:space="preserve">
+    <value>Choose a layout first.</value>
+  </data>
+  <data name="Errors.LandMarkSaid" xml:space="preserve">
+    <value>{message}</value>
+    <comment>[message:string] LandMark's own explanation, passed through as-is.</comment>
+  </data>
+  <data name="Actions.ClientVisibility.Name" xml:space="preserve">
+    <value>Show or minimize all clients</value>
+  </data>
+  <data name="Actions.ClientVisibility.Description" xml:space="preserve">
+    <value>Minimizes every EVE client, or restores them and brings them all to the front. A button can show whether they're all in front, partly hidden, or all minimized.</value>
+  </data>
+  <data name="Actions.ClientVisibility.Mode.Label" xml:space="preserve">
+    <value>What to do</value>
+  </data>
+  <data name="Actions.ClientVisibility.Mode.Toggle" xml:space="preserve">
+    <value>Toggle</value>
+  </data>
+  <data name="Actions.ClientVisibility.Mode.Minimize" xml:space="preserve">
+    <value>Minimize all</value>
+  </data>
+  <data name="Actions.ClientVisibility.Mode.Restore" xml:space="preserve">
+    <value>Restore all</value>
+  </data>
+  <data name="Errors.UpdateLandMark" xml:space="preserve">
+    <value>This needs LandMark v0.0.8 or later. Update LandMark, then try again.</value>
+  </data>
+  <data name="States.ShowAll" xml:space="preserve">
+    <value>Show all</value>
+  </data>
+  <data name="States.ShowRest" xml:space="preserve">
+    <value>Show remaining clients</value>
+  </data>
+  <data name="States.HideAll" xml:space="preserve">
+    <value>Hide all</value>
+  </data>
+  <data name="States.AllShown" xml:space="preserve">
+    <value>All shown</value>
+  </data>
+  <data name="States.AllHidden" xml:space="preserve">
+    <value>All hidden</value>
+  </data>
+  <data name="Actions.CloseClients.Name" xml:space="preserve">
+    <value>Close clients</value>
+  </data>
+  <data name="Actions.CloseClients.Description" xml:space="preserve">
+    <value>Closes the characters you tick, the same as clicking each window's close button. Press once to arm the button, then press again within 5 seconds to close them.</value>
+  </data>
+  <data name="Actions.CloseClients.Characters.Label" xml:space="preserve">
+    <value>Characters to close</value>
+  </data>
+  <data name="Actions.CloseClients.Characters.Description" xml:space="preserve">
+    <value>Tick one or more. The list comes from LandMark.</value>
+  </data>
+  <data name="Errors.NoCharactersChosen" xml:space="preserve">
+    <value>Choose at least one character to close.</value>
+  </data>
+  <data name="Errors.UpdateLandMarkForClose" xml:space="preserve">
+    <value>Closing clients needs LandMark v0.0.14 or later. Update LandMark, then try again.</value>
+  </data>
+  <data name="States.Ready" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="States.CloseReady" xml:space="preserve">
+    <value>Ready to close</value>
+  </data>
+  <data name="States.CloseConfirm" xml:space="preserve">
+    <value>Waiting for the second press</value>
+  </data>
+  <data name="States.Closing" xml:space="preserve">
+    <value>Closing</value>
+  </data>
+  <data name="States.NoneRunning" xml:space="preserve">
+    <value>Not running</value>
+  </data>
+  <data name="Actions.SwitchLayouts.Name" xml:space="preserve">
+    <value>Switch layouts</value>
+  </data>
+  <data name="Actions.SwitchLayouts.Description" xml:space="preserve">
+    <value>Switches layouts from one button: toggle between two, cycle through the ones you tick, or step to the next or previous layout. The button shows the active layout, or the one a press brings back.</value>
+  </data>
+  <data name="Actions.SwitchLayouts.Mode.Label" xml:space="preserve">
+    <value>How it switches</value>
+  </data>
+  <data name="Actions.SwitchLayouts.Mode.Toggle" xml:space="preserve">
+    <value>Toggle between two layouts</value>
+  </data>
+  <data name="Actions.SwitchLayouts.Mode.Cycle" xml:space="preserve">
+    <value>Cycle through ticked layouts</value>
+  </data>
+  <data name="Actions.SwitchLayouts.Mode.Next" xml:space="preserve">
+    <value>Next layout</value>
+  </data>
+  <data name="Actions.SwitchLayouts.Mode.Previous" xml:space="preserve">
+    <value>Previous layout</value>
+  </data>
+  <data name="Actions.SwitchLayouts.LayoutA.Label" xml:space="preserve">
+    <value>Layout A</value>
+  </data>
+  <data name="Actions.SwitchLayouts.LayoutB.Label" xml:space="preserve">
+    <value>Layout B</value>
+  </data>
+  <data name="Actions.SwitchLayouts.Layouts.Label" xml:space="preserve">
+    <value>Layouts to cycle through</value>
+  </data>
+  <data name="Actions.SwitchLayouts.Layouts.Description" xml:space="preserve">
+    <value>Visited in LandMark's tab order. Tick at least two.</value>
+  </data>
+  <data name="Errors.LayoutMissing" xml:space="preserve">
+    <value>There's no layout named "{layout}" in LandMark. Choose it again in the button's settings.</value>
+    <comment>[layout:string] The layout name saved on the button.</comment>
+  </data>
+  <data name="Errors.ChooseTwoLayouts" xml:space="preserve">
+    <value>Choose two different layouts.</value>
+  </data>
+  <data name="Errors.TickTwoLayouts" xml:space="preserve">
+    <value>Tick at least two layouts that exist in LandMark.</value>
+  </data>
+  <data name="Errors.NothingToSwitch" xml:space="preserve">
+    <value>LandMark has only one layout, so there's nothing to switch to.</value>
+  </data>
+  <data name="States.LayoutActive" xml:space="preserve">
+    <value>{layout} (active)</value>
+    <comment>[layout:string] A layout name.</comment>
+  </data>
+  <data name="States.LayoutInactive" xml:space="preserve">
+    <value>{layout} (not active)</value>
+    <comment>[layout:string] A layout name.</comment>
+  </data>
+</root>
