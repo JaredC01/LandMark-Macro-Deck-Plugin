@@ -10,6 +10,16 @@ internal static class ActionHelpers
 	public static string? Text(object? value) =>
 		value?.ToString() is { } text && text.Trim().Length > 0 ? text.Trim() : null;
 
+	/// <summary>A checkbox parameter's value, whichever shape Macro Deck sends it in (bool, JSON or text). Missing is false.</summary>
+	public static bool Flag(object? value) => value switch
+	{
+		bool b => b,
+		JsonElement { ValueKind: JsonValueKind.True } => true,
+		JsonElement { ValueKind: JsonValueKind.String } s => bool.TryParse(s.GetString(), out var parsed) && parsed,
+		string text => bool.TryParse(text.Trim(), out var parsed) && parsed,
+		_ => false,
+	};
+
 	/// <summary>Turns LandMark's answer into an honest action result.</summary>
 	public static ActionResult ToResult(LandMarkStatus? response, string? expectedStateId = null)
 	{

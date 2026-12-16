@@ -189,4 +189,28 @@
     <value>{layout} (not active)</value>
     <comment>[layout:string] A layout name.</comment>
   </data>
+  <data name="Actions.ClientVisibility.SkipShowRest.Label" xml:space="preserve">
+    <value>Skip Show remaining</value>
+  </data>
+  <data name="Actions.ClientVisibility.SkipShowRest.Description" xml:space="preserve">
+    <value>Hide all whenever any client is in front</value>
+  </data>
+  <data name="Actions.HideStack.Name" xml:space="preserve">
+    <value>Hide current stack</value>
+  </data>
+  <data name="Actions.HideStack.Description" xml:space="preserve">
+    <value>Minimizes the stack (or single client) you're in, or the one under the mouse pointer. Other clients aren't touched, and clients set to Ignored are never hidden. Reapply layout or Show all brings them back. Needs LandMark 0.5.0 or later.</value>
+  </data>
+  <data name="States.HideStack" xml:space="preserve">
+    <value>Hide stack</value>
+  </data>
+  <data name="States.HideClient" xml:space="preserve">
+    <value>Hide client</value>
+  </data>
+  <data name="States.NothingToHide" xml:space="preserve">
+    <value>Nothing to hide</value>
+  </data>
+  <data name="Errors.UpdateLandMarkForHideStack" xml:space="preserve">
+    <value>Hide current stack needs LandMark 0.5.0 or later. Update LandMark, then try again.</value>
+  </data>
 </root>

@@ -7,11 +7,14 @@ namespace LandMark.MacroDeck.Actions;
 /// <summary>
 /// Minimizes every EVE client, or restores them and brings them all to the front. A button following it
 /// shows what a press will do: Show all (green), Show remaining (light green), or Hide all (no background)
-/// in Toggle mode; the Minimize all and Restore all modes are green until there's nothing left to do.
+/// in Toggle mode (or only Show all / Hide all with Skip Show remaining ticked); the Minimize all and Restore all modes are green until there's nothing left to do.
 /// </summary>
 public sealed class ClientVisibilityAction(LandMarkClient client) : IActionDefinition, IStateProviderActionDefinition
 {
 	private const string ModeParameter = "mode";
+
+	/// <summary>Toggle mode only (plugin 0.2.0): skip "Show remaining" and offer Hide all while any client is in front.</summary>
+	private const string SkipShowRestParameter = "skip-show-rest";
 
 	// What a press will do, by mode. Green: pressing does something. No background: nothing left to do.
 	// State names are localized; the default button-face labels are plain text (the SDK's appearance label
@@ -63,6 +66,11 @@ public sealed class ClientVisibilityAction(LandMarkClient client) : IActionDefin
 			],
 			label: Strings.Actions.ClientVisibility.Mode.Label(),
 			defaultValue: "toggle"),
+		ActionParameter.Toggle(
+			SkipShowRestParameter,
+			label: Strings.Actions.ClientVisibility.SkipShowRest.Label(),
+			description: Strings.Actions.ClientVisibility.SkipShowRest.Description(),
+			defaultValue: false).OnlyWhen(ModeParameter, "toggle"),
 	];
 
 	public MacroDeckPlatform Platforms => MacroDeckPlatform.Windows;
@@ -73,21 +81,25 @@ public sealed class ClientVisibilityAction(LandMarkClient client) : IActionDefin
 
 	public Task<ActionStateSnapshot?> GetActionStateAsync(IReadOnlyDictionary<string, object?> parameters, CancellationToken cancellationToken)
 	{
-		var mode = ModeOf(parameters);
-		return Task.FromResult<ActionStateSnapshot?>(new ActionStateSnapshot(StatesFor(mode), StateOf(client.Status, mode)));
+		var mode = ModeOf(parameters.GetValueOrDefault(ModeParameter));
+		var skip = ActionHelpers.Flag(parameters.GetValueOrDefault(SkipShowRestParameter));
+		return Task.FromResult<ActionStateSnapshot?>(new ActionStateSnapshot(StatesFor(mode), StateOf(client.Status, mode, skip)));
 	}
 
-	private static string ModeOf(IReadOnlyDictionary<string, object?> parameters) =>
-		ActionHelpers.Text(parameters.GetValueOrDefault(ModeParameter)) ?? "toggle";
+	private static string ModeOf(object? value) => ActionHelpers.Text(value) ?? "toggle";
 
+	
 	/// <summary>
 	/// The button state for LandMark's reported client state (active = all in front, partial, inactive = all
-	/// hidden, none = no clients), named for what a press will do in this mode.
+	/// hidden, none = no clients), named for what a press will do in this mode. With <paramref name="skipShowRest"/>
+	/// (Toggle mode only), the button offers Hide all while any client is in front and Show all otherwise, never
+	/// Show remaining.
 	/// </summary>
-	internal static string StateOf(LandMarkStatus? status, string mode)
+	internal static string StateOf(LandMarkStatus? status, string mode, bool skipShowRest = false)
 	{
 		var state = status?.ClientState;
 		if (string.IsNullOrEmpty(state)) return "unavailable";
+		if (skipShowRest && mode == "toggle") return status!.ClientsInFront > 0 ? "hide-all" : "show-all";
 		bool allFront = state == "active", someFront = state == "partial";
 		return mode switch
 		{
@@ -101,8 +113,8 @@ public sealed class ClientVisibilityAction(LandMarkClient client) : IActionDefin
 	{
 		public async Task<ActionResult> ExecuteAsync(ActionExecutionContext context)
 		{
-			var mode = ActionHelpers.Text(context.Parameters.GetValueOrDefault(ModeParameter)) ?? "toggle";
-			var before = StateOf(client.Status, mode);
+			var mode = ModeOf(context.Parameters.GetValueOrDefault(ModeParameter));
+			var before = StateOf(client.Status, mode, ActionHelpers.Flag(context.Parameters.GetValueOrDefault(SkipShowRestParameter)));
 			var (command, expected) = mode switch
 			{
 				"minimize" => ("minimize-all", "all-hidden"),

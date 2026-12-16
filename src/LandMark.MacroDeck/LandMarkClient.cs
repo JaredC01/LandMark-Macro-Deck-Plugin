@@ -50,6 +50,9 @@ public sealed class LandMarkStatus
 
 	/// <summary>Characters whose clients are running and logged in. Empty from LandMark before v0.0.14.</summary>
 	public List<string> RunningCharacters { get; set; } = [];
+
+	/// <summary>What Hide current stack would hide right now: stack, client or none. Empty from LandMark before 0.5.0.</summary>
+	public string StackTarget { get; set; } = "";
 }
 
 /// <summary>

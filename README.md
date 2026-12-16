@@ -16,8 +16,9 @@
 | Apply layout | Layout, chosen from a list read live from LandMark | Active / Inactive / Unavailable |
 | Reapply current layout | None | Ready (label "Reapply layout", Macro Deck's normal look) / Unavailable |
 | Cycle stacked clients | None | Ready (label "Cycle stack", Macro Deck's normal look) / Unavailable |
+| Hide current stack | None | Hide stack / Hide client (green) / Nothing to hide (gray) / Unavailable |
 | Pause or resume auto-placement | Toggle, Pause or Resume | On / Paused / Unavailable |
-| Show or minimize all clients | Toggle, Minimize all or Restore all | What a press will do: Show all / Show remaining / Hide all (Toggle), plus All shown / All hidden for the other modes, and Unavailable |
+| Show or minimize all clients | Toggle, Minimize all or Restore all; for Toggle, Skip Show remaining | What a press will do: Show all / Show remaining / Hide all (Toggle), plus All shown / All hidden for the other modes, and Unavailable |
 | Close clients | Characters to close, ticked from a list read live from LandMark | Close clients / Press again to close / Closing… / Not running / Unavailable |
 | Switch layouts | Toggle between two (Layout A, Layout B), Cycle through ticked layouts, Next or Previous | Each layout green (active) or gray (not active, last used), and Unavailable; none for Next / Previous |
 
@@ -30,6 +31,13 @@
 - The labels are set when the button first uses the states (⚡). After changing a button's layouts, or renaming one in LandMark, toggle ⚡ off and on to refresh them.
 
 **Cycle stacked clients** does what LandMark's Cycle stacked clients hotkey does: it brings the next running client in a stack (characters sharing a spot in LandMark's layout) to the front and gives it focus. It acts on the stack of the EVE client you're in, or the stack under the mouse pointer, so it works best from a phone or tablet, where focus stays in EVE.
+
+**Hide current stack** minimizes the running clients of one stack and leaves every other client alone (needs LandMark 0.5.0 or later):
+
+- It acts on the stack of the EVE client you're in. If that client isn't stacked, it hides just that client. If focus isn't in EVE, it acts on the stack, or single client, under the mouse pointer.
+- Clients set to **Ignored** for Show / minimize all are never hidden.
+- The button shows what a press will hide: **Hide stack** or **Hide client** (green), or **Nothing to hide** (gray).
+- There's no toggle. **Reapply layout** (with "Bring followed clients to the front when applying a layout" on) or **Show all** brings the clients back.
 
 **Close clients** closes the characters ticked for that button, and always takes two presses:
 
@@ -45,9 +53,10 @@
 - **Restore all** restores minimized clients and brings every client to the front, including ones that were only behind other windows, without taking focus.
 - **Toggle** does what the button shows: **Hide all** minimizes everything, and **Show all** or **Show remaining** restores and raises everything.
 - **Button states** show what a press will do:
-  - **Show all** (green): every client is minimized or behind other windows.
+  - **Show all** (green): every client is minimized.
   - **Show remaining** (light green): some clients aren't showing.
-  - **Hide all** (no background): every client is in front.
+  - **Hide all** (gray): every client is in front.
+- **Skip Show remaining** (Toggle only, off by default) leaves out the middle step: the button shows **Hide all** while any client is in front, and **Show all** when none are. Useful when Windows groups the EVE clients under one taskbar button, so you can't minimize them one by one there.
 
   The Minimize all and Restore all modes are green until there's nothing left to do, then show **All hidden** or **All shown**.
 

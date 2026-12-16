@@ -29,6 +29,7 @@ public sealed class PluginIntegration : IPluginIntegration, IVariableProvider, I
 			new ApplyLayoutAction(_client),
 			new ReapplyLayoutAction(_client),
 			new CycleStackAction(_client),
+			new HideStackAction(_client),
 			new AutoPlacementAction(_client),
 			new ClientVisibilityAction(_client),
 			new CloseClientsAction(_client),

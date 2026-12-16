@@ -7,7 +7,7 @@
         <RootNamespace>LandMark.MacroDeck</RootNamespace>
         <IsPackable>false</IsPackable>
         <UserSecretsId>LandMark.MacroDeck-PluginDevelopment</UserSecretsId>
-        <Version>0.1.0</Version>
+        <Version>0.2.0</Version>
     </PropertyGroup>
 
     <!-- A plugin is a headless process; this framework reference supplies the hosting surface. -->
