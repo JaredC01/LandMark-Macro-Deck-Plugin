@@ -61,7 +61,13 @@ public sealed class ApplyLayoutAction(LandMarkClient client) : IDynamicOptionsAc
 		};
 	}
 
-	public Task<ActionStateSnapshot?> GetActionStateAsync(IReadOnlyDictionary<string, object?> parameters, CancellationToken cancellationToken)
+	public async Task<ActionStateSnapshot?> GetActionStateAsync(IReadOnlyDictionary<string, object?> parameters, CancellationToken cancellationToken)
+	{
+		await client.RefreshIfStaleAsync(cancellationToken).ConfigureAwait(false);
+		return await StateNow(parameters, cancellationToken).ConfigureAwait(false);
+	}
+
+	private Task<ActionStateSnapshot?> StateNow(IReadOnlyDictionary<string, object?> parameters, CancellationToken cancellationToken)
 	{
 		// Half-finished drafts arrive here too, so a missing layout is "nothing to report", not an error.
 		var layout = ActionHelpers.Text(parameters.GetValueOrDefault(LayoutParameter));

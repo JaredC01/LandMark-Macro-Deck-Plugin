@@ -3,9 +3,8 @@
     <PropertyGroup>
         <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
         <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
-        <CentralPackageFloatingVersionsEnabled>true</CentralPackageFloatingVersionsEnabled>
-        <!-- Macro Deck 3 is in preview, so the SDK packages float to the newest 3.0 preview. -->
-        <MacroDeckSdkVersion Condition="'$(MacroDeckSdkVersion)' == ''">3.0.0-*</MacroDeckSdkVersion>
+        <!-- Keep the SDK and its analyzers on the version tested together. -->
+        <MacroDeckSdkVersion>[3.0.0]</MacroDeckSdkVersion>
     </PropertyGroup>
 
     <ItemGroup>

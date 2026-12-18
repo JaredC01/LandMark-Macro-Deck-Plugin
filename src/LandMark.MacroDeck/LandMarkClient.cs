@@ -69,10 +69,35 @@ public sealed class LandMarkClient : IAsyncDisposable
 	private CancellationTokenSource? _pollCts;
 	private Task? _pollTask;
 	private volatile LandMarkStatus? _status;
+	private long _nextRequest;
+	private long _lastPublished;
+	private long _lastSuccess;
+	private readonly string _pipeName;
 
-	public LandMarkClient(ILogger logger) => _logger = logger.ForContext<LandMarkClient>();
+	private void Publish(long sequence, LandMarkStatus? status)
+	{
+		lock (_pollLock)
+		{
+			if (sequence <= _lastPublished) return;
+			_lastPublished = sequence;
+			_status = status;
+			if (status != null) _lastSuccess = Environment.TickCount64;
+		}
+	}
 
-	private static string PipeName => "LandMark.Command." + Environment.UserName;
+	public LandMarkClient(ILogger logger) : this(logger, PipeName) { }
+
+	internal LandMarkClient(ILogger logger, string pipeName)
+	{
+		_logger = logger.ForContext<LandMarkClient>();
+		_pipeName = pipeName;
+	}
+
+	private static string PipeName => "LandMark.Command." + Environment.UserName
+#if DEBUG
+		+ ".Debug.Demo"
+#endif
+		;
 
 	/// <summary>The last state LandMark reported, or null when LandMark isn't running.</summary>
 	public LandMarkStatus? Status => _status;
@@ -80,11 +105,12 @@ public sealed class LandMarkClient : IAsyncDisposable
 	/// <summary>Sends one request. Returns null if LandMark isn't running or didn't answer.</summary>
 	public async Task<LandMarkStatus?> SendAsync(LandMarkRequest request, CancellationToken cancellationToken)
 	{
+		var sequence = Interlocked.Increment(ref _nextRequest);
 		using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 		timeout.CancelAfter(TimeSpan.FromSeconds(5));
 		try
 		{
-			await using var pipe = new NamedPipeClientStream(".", PipeName, PipeDirection.InOut,
+			await using var pipe = new NamedPipeClientStream(".", _pipeName, PipeDirection.InOut,
 				PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
 			await pipe.ConnectAsync(1000, timeout.Token).ConfigureAwait(false);
 
@@ -94,7 +120,7 @@ public sealed class LandMarkClient : IAsyncDisposable
 			using var reader = new StreamReader(pipe, Utf8, false, 1024, leaveOpen: true);
 			var line = await reader.ReadLineAsync(timeout.Token).ConfigureAwait(false);
 			var status = string.IsNullOrWhiteSpace(line) ? null : JsonSerializer.Deserialize<LandMarkStatus>(line, Json);
-			_status = status;
+			Publish(sequence, status);
 			return status;
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -104,8 +130,39 @@ public sealed class LandMarkClient : IAsyncDisposable
 		catch (Exception ex) when (ex is TimeoutException or IOException or OperationCanceledException
 			or JsonException or UnauthorizedAccessException)
 		{
-			_status = null;
+			Publish(sequence, null);
 			return null;
+		}
+	}
+
+	// Button states are read from the cache. Older than this, a state read asks LandMark again, so a button follows the
+	// pointer or a press within one of Macro Deck's state reads instead of waiting for the next background poll.
+	internal const int FreshMs = 150;
+	private const int FreshWaitMs = 750;
+	private Task<LandMarkStatus?>? _refresh;
+
+	/// <summary>
+	/// Makes <see cref="Status"/> fresh for a button state: keeps it when it's under <see cref="FreshMs"/> old, else
+	/// asks LandMark once, shared by every button reading at the same moment. While LandMark isn't running the
+	/// background poll reconnects, so this doesn't wait on a missing pipe. A slow answer leaves the cached state.
+	/// </summary>
+	public async Task RefreshIfStaleAsync(CancellationToken cancellationToken)
+	{
+		Task<LandMarkStatus?> task;
+		lock (_pollLock)
+		{
+			if (_status == null || Environment.TickCount64 - _lastSuccess < FreshMs) return;
+			if (_refresh == null || _refresh.IsCompleted)
+				_refresh = SendAsync(new LandMarkRequest { Command = "status" }, CancellationToken.None);
+			task = _refresh;
+		}
+		try
+		{
+			await task.WaitAsync(TimeSpan.FromMilliseconds(FreshWaitMs), cancellationToken).ConfigureAwait(false);
+		}
+		catch (TimeoutException)
+		{
+			// Keep the cached state; the request still publishes when it answers.
 		}
 	}
 
@@ -125,38 +182,47 @@ public sealed class LandMarkClient : IAsyncDisposable
 		}
 	}
 
-	private async Task PollAsync(CancellationToken cancellationToken)
+	// A command response contains the same state as a poll. Keep the one-second
+	// cadence while connected and cap idle retries at four seconds.
+	internal static int PollDelay(int misses, long ageMs) =>
+		misses > 0 ? 1000 << Math.Min(misses - 1, 2) : (int)Math.Clamp(1000 - ageMs, 0, 1000);
+
+	private async Task PollAsync(CancellationToken token)
 	{
 		bool? wasRunning = null;
-		while (!cancellationToken.IsCancellationRequested)
+		int misses = 0;
+		while (!token.IsCancellationRequested)
 		{
+			int delay;
+			lock (_pollLock)
+			{
+				delay = _status == null ? PollDelay(misses, 1000)
+					: PollDelay(0, Environment.TickCount64 - _lastSuccess);
+			}
+			if (delay > 0)
+			{
+				await Task.Delay(delay, token).ConfigureAwait(false);
+				// A button may have refreshed the cache during the delay.
+				lock (_pollLock)
+				{
+					if (_status != null && Environment.TickCount64 - _lastSuccess < 1000) continue;
+				}
+			}
 			try
 			{
-				var status = await SendAsync(new LandMarkRequest { Command = "status" }, cancellationToken).ConfigureAwait(false);
+				var status = await SendAsync(new LandMarkRequest { Command = "status" }, token).ConfigureAwait(false);
 				bool running = status != null;
-				if (running != wasRunning)
-				{
-					if (running)
-					{
-						_logger.Information("Connected to LandMark {Version}.", status!.Version);
-					}
-					else
-					{
-						_logger.Information("LandMark isn't running.");
-					}
-
-					wasRunning = running;
-				}
-
-				await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken).ConfigureAwait(false);
+				misses = running ? 0 : Math.Min(misses + 1, 3);
+				if (running == wasRunning) continue;
+				if (running) _logger.Information("Connected to LandMark {Version}.", status!.Version);
+				else _logger.Information("LandMark isn't running.");
+				wasRunning = running;
 			}
-			catch (OperationCanceledException)
-			{
-				break;
-			}
+			catch (OperationCanceledException) when (token.IsCancellationRequested) { break; }
 			catch (Exception ex)
 			{
 				_logger.Warning(ex, "Checking LandMark's state failed.");
+				await Task.Delay(1000, token).ConfigureAwait(false);
 			}
 		}
 	}
@@ -164,28 +230,23 @@ public sealed class LandMarkClient : IAsyncDisposable
 	public async Task StopPollingAsync()
 	{
 		Task? task;
+		CancellationTokenSource? source;
 		lock (_pollLock)
 		{
-			_pollCts?.Cancel();
+			source = _pollCts;
 			task = _pollTask;
 			_pollTask = null;
+			_pollCts = null;
 		}
-
-		if (task != null)
+		if (source == null) return;
+		using (source)
 		{
+			source.Cancel();
 			try
 			{
-				await task.ConfigureAwait(false);
+				if (task != null) await task.ConfigureAwait(false);
 			}
-			catch (OperationCanceledException)
-			{
-			}
-		}
-
-		lock (_pollLock)
-		{
-			_pollCts?.Dispose();
-			_pollCts = null;
+			catch (OperationCanceledException) when (source.IsCancellationRequested) { }
 		}
 	}
 

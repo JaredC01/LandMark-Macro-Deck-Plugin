@@ -4,7 +4,7 @@
 
 - **Plugin ID:** `io.github.jaredc01.landmark`
 - **Publisher:** JaredC01
-- **Version:** 0.1.0
+- **Version:** 0.2.1
 - **Requires:** [LandMark](https://github.com/JaredC01/LandMark) 0.1.0 or later, on Windows.
 
 ## What it adds
@@ -87,8 +87,9 @@ The plugin uses LandMark's private local connection, a named pipe that only prog
 ## Build it
 
 1. Install the **.NET 10 SDK** from https://dotnet.microsoft.com/download/dotnet/10.0 if you haven't already. It's the same one LandMark uses.
-2. Double-click **`build.bat`**. It installs Macro Deck's plugin tools (a preview release), builds the plugin, packs it, and checks the package.
-3. When it's done, the package is in the **`output`** folder (`io.github.jaredc01.landmark-<version>.macroDeckPlugin`), and Explorer opens with it selected.
+2. Install the Macro Deck CLI once with `dotnet tool install --global MacroDeck.Plugin.Cli --prerelease`.
+3. Double-click **`build.bat`** to build, package and validate the plugin.
+4. When it's done, the package is in the **`output`** folder (`io.github.jaredc01.landmark-<version>.macroDeckPlugin`), and Explorer opens with it selected.
 
 The first build needs an internet connection to download the Macro Deck SDK and plugin tools.
 

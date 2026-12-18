@@ -29,7 +29,13 @@ public sealed class ReapplyLayoutAction(LandMarkClient client) : IActionDefiniti
 
 	public TimeSpan StatePollInterval => TimeSpan.FromSeconds(1);
 
-	public Task<ActionStateSnapshot?> GetActionStateAsync(IReadOnlyDictionary<string, object?> parameters, CancellationToken cancellationToken) =>
+	public async Task<ActionStateSnapshot?> GetActionStateAsync(IReadOnlyDictionary<string, object?> parameters, CancellationToken cancellationToken)
+	{
+		await client.RefreshIfStaleAsync(cancellationToken).ConfigureAwait(false);
+		return await StateNow(parameters, cancellationToken).ConfigureAwait(false);
+	}
+
+	private Task<ActionStateSnapshot?> StateNow(IReadOnlyDictionary<string, object?> parameters, CancellationToken cancellationToken) =>
 		Task.FromResult<ActionStateSnapshot?>(new ActionStateSnapshot(States, client.Status == null ? "unavailable" : "ready"));
 
 	public IActionExecutor CreateExecutor() => new Executor(client);

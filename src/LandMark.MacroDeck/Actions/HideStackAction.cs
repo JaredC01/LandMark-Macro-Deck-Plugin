@@ -33,7 +33,13 @@ public sealed class HideStackAction(LandMarkClient client) : IActionDefinition, 
 
 	public TimeSpan StatePollInterval => TimeSpan.FromSeconds(1);
 
-	public Task<ActionStateSnapshot?> GetActionStateAsync(IReadOnlyDictionary<string, object?> parameters, CancellationToken cancellationToken) =>
+	public async Task<ActionStateSnapshot?> GetActionStateAsync(IReadOnlyDictionary<string, object?> parameters, CancellationToken cancellationToken)
+	{
+		await client.RefreshIfStaleAsync(cancellationToken).ConfigureAwait(false);
+		return await StateNow(parameters, cancellationToken).ConfigureAwait(false);
+	}
+
+	private Task<ActionStateSnapshot?> StateNow(IReadOnlyDictionary<string, object?> parameters, CancellationToken cancellationToken) =>
 		Task.FromResult<ActionStateSnapshot?>(new ActionStateSnapshot(States, StateOf(client.Status)));
 
 	/// <summary>The button state for LandMark's stackTarget. Unavailable while LandMark isn't running or is older than 0.5.0.</summary>
@@ -58,7 +64,8 @@ public sealed class HideStackAction(LandMarkClient client) : IActionDefinition, 
 
 			var response = await client.SendAsync(new LandMarkRequest { Command = "hide-stack" }, context.CancellationToken)
 				.ConfigureAwait(false);
-			return ActionHelpers.ToResult(response);
+			// The reply already says what a press would hide now, so the button changes with the press.
+			return ActionHelpers.ToResult(response, response is { Ok: true } ? StateOf(response) : null);
 		}
 	}
 }

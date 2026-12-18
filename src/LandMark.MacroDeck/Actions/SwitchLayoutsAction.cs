@@ -92,7 +92,13 @@ public sealed class SwitchLayoutsAction(LandMarkClient client, LastUsedLayouts l
 		};
 	}
 
-	public Task<ActionStateSnapshot?> GetActionStateAsync(IReadOnlyDictionary<string, object?> parameters, CancellationToken cancellationToken)
+	public async Task<ActionStateSnapshot?> GetActionStateAsync(IReadOnlyDictionary<string, object?> parameters, CancellationToken cancellationToken)
+	{
+		await _client.RefreshIfStaleAsync(cancellationToken).ConfigureAwait(false);
+		return await StateNow(parameters, cancellationToken).ConfigureAwait(false);
+	}
+
+	private Task<ActionStateSnapshot?> StateNow(IReadOnlyDictionary<string, object?> parameters, CancellationToken cancellationToken)
 	{
 		var mode = ModeOf(parameters);
 		if (mode is not ("toggle" or "cycle"))

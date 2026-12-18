@@ -79,7 +79,13 @@ public sealed class ClientVisibilityAction(LandMarkClient client) : IActionDefin
 
 	public IActionExecutor CreateExecutor() => new Executor(client);
 
-	public Task<ActionStateSnapshot?> GetActionStateAsync(IReadOnlyDictionary<string, object?> parameters, CancellationToken cancellationToken)
+	public async Task<ActionStateSnapshot?> GetActionStateAsync(IReadOnlyDictionary<string, object?> parameters, CancellationToken cancellationToken)
+	{
+		await client.RefreshIfStaleAsync(cancellationToken).ConfigureAwait(false);
+		return await StateNow(parameters, cancellationToken).ConfigureAwait(false);
+	}
+
+	private Task<ActionStateSnapshot?> StateNow(IReadOnlyDictionary<string, object?> parameters, CancellationToken cancellationToken)
 	{
 		var mode = ModeOf(parameters.GetValueOrDefault(ModeParameter));
 		var skip = ActionHelpers.Flag(parameters.GetValueOrDefault(SkipShowRestParameter));

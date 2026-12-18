@@ -90,7 +90,13 @@ public sealed class CloseClientsAction(LandMarkClient client) : IDynamicOptionsA
 		};
 	}
 
-	public Task<ActionStateSnapshot?> GetActionStateAsync(IReadOnlyDictionary<string, object?> parameters, CancellationToken cancellationToken)
+	public async Task<ActionStateSnapshot?> GetActionStateAsync(IReadOnlyDictionary<string, object?> parameters, CancellationToken cancellationToken)
+	{
+		await _client.RefreshIfStaleAsync(cancellationToken).ConfigureAwait(false);
+		return await StateNow(parameters, cancellationToken).ConfigureAwait(false);
+	}
+
+	private Task<ActionStateSnapshot?> StateNow(IReadOnlyDictionary<string, object?> parameters, CancellationToken cancellationToken)
 	{
 		// Half-finished drafts arrive here too, so no characters is "nothing to report", not an error.
 		var names = ActionHelpers.Names(parameters.GetValueOrDefault(CharactersParameter));
